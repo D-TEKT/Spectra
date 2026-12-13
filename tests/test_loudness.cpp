@@ -3,6 +3,7 @@
 // the same sine in only one channel reads 3.01 dB lower.
 #include "../Source/Loudness.h"
 #include <cstdio>
+#include <algorithm>
 #include <vector>
 
 static int failures = 0;
@@ -25,7 +26,7 @@ static void runSine (spectra::LoudnessMeter& m, double fs, double amp, double se
         for (int i = 0; i < len; ++i)
         {
             buf[(size_t) i] = (float) (amp * std::sin (phase));
-            phase += 2.0 * M_PI * 997.0 / fs;
+            phase += 2.0 * spectra::pi * 997.0 / fs;
         }
         if (leftOnly) { std::vector<float> z ((size_t) len, 0.0f); m.process (buf.data(), z.data(), len); }
         else          m.process (buf.data(), buf.data(), len);

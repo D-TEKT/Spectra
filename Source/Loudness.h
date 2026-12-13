@@ -11,6 +11,8 @@
 namespace spectra
 {
 
+constexpr double pi = 3.14159265358979323846; // M_PI is missing on Windows (MSVC)
+
 struct Biquad
 {
     double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
@@ -42,7 +44,7 @@ public:
         // Stage 1: high shelf (head effect)
         {
             const double f0 = 1681.974450955533, G = 3.999843853973347, Q = 0.7071752369554196;
-            const double K  = std::tan (M_PI * f0 / fs);
+            const double K  = std::tan (spectra::pi * f0 / fs);
             const double Vh = std::pow (10.0, G / 20.0);
             const double Vb = std::pow (Vh, 0.4996667741545416);
             const double a0 = 1.0 + K / Q + K * K;
@@ -57,7 +59,7 @@ public:
         // Stage 2: high pass (RLB)
         {
             const double f0 = 38.13547087602444, Q = 0.5003270373238773;
-            const double K  = std::tan (M_PI * f0 / fs);
+            const double K  = std::tan (spectra::pi * f0 / fs);
             const double a0 = 1.0 + K / Q + K * K;
             Biquad h;
             h.b0 = 1.0; h.b1 = -2.0; h.b2 = 1.0;
