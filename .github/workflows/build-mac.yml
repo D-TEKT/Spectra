@@ -1,0 +1,33 @@
+name: Build macOS
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (Universal: Apple Silicon + Intel)
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+
+      - name: Loudness accuracy test
+        run: |
+          cmake --build build --target SpectraTests --parallel
+          ./build/SpectraTests
+
+      - name: Build plugin
+        run: cmake --build build --target Spectra_VST3 --parallel
+
+      - name: Sign (ad-hoc) and zip
+        run: |
+          cd build/Spectra_artefacts/Release/VST3
+          codesign --force --deep -s - Spectra.vst3
+          ditto -c -k --keepParent Spectra.vst3 "$GITHUB_WORKSPACE/Spectra-macOS-VST3.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Spectra-macOS-VST3
+          path: Spectra-macOS-VST3.zip
